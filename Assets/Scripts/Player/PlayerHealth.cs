@@ -1,72 +1,32 @@
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// The player's health. Put this on the "XR Origin (XR Rig)" object.
-/// Enemies find it automatically and damage it when they shoot or hit you.
-/// When HP reaches 0 the level restarts.
-/// </summary>
-public class PlayerHealth : MonoBehaviour, IDamageable
+// Goes on the XR Origin (XR Rig). Enemies take HP away when they attack.
+// When the player's HP hits 0, the level restarts.
+public class PlayerHealth : MonoBehaviour
 {
-    public float maxHealth = 100f;
-    [Tooltip("HP regained per second after not being hit for a while. 0 = no healing.")]
-    public float regenPerSecond = 2f;
-    public float regenDelay = 5f;
+    public int maxHealth = 100;
+    public int currentHealth;
 
-    [Header("Feedback (optional)")]
-    public AudioClip hurtSound;
-    public AudioClip deathSound;
-
-    [Header("Death")]
-    public bool restartLevelOnDeath = true;
-    public float restartDelay = 3f;
-
-    [Header("Events")]
-    public UnityEvent<float, float> onDamaged; // current, max (hook up a UI bar here)
-    public UnityEvent onDeath;
-
-    public float CurrentHealth { get; private set; }
-    public bool IsDead { get; private set; }
-
-    float lastHitTime;
-    AudioSource audioSource;
-
-    void Awake()
+    void Start()
     {
-        CurrentHealth = maxHealth;
-        audioSource = gameObject.AddComponent<AudioSource>();
-        audioSource.playOnAwake = false;
+        currentHealth = maxHealth;
     }
 
-    void Update()
+    public void TakeDamage(int damage)
     {
-        if (IsDead || regenPerSecond <= 0f || CurrentHealth >= maxHealth) return;
-        if (Time.time - lastHitTime >= regenDelay)
-            CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + regenPerSecond * Time.deltaTime);
-    }
+        currentHealth -= damage;
+        Debug.Log("Player got hit! HP: " + currentHealth + "/" + maxHealth);
 
-    public void TakeDamage(float amount, Vector3 hitPoint, Vector3 hitDirection)
-    {
-        if (IsDead) return;
-
-        CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
-        lastHitTime = Time.time;
-        Debug.Log($"Player hit for {amount:0}. HP: {CurrentHealth:0}/{maxHealth:0}");
-        onDamaged?.Invoke(CurrentHealth, maxHealth);
-        if (hurtSound != null) audioSource.PlayOneShot(hurtSound);
-
-        if (CurrentHealth <= 0f) Die();
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
     }
 
     void Die()
     {
-        IsDead = true;
-        Debug.Log("Player died.");
-        if (deathSound != null) audioSource.PlayOneShot(deathSound);
-        onDeath?.Invoke();
-        if (restartLevelOnDeath) Invoke(nameof(Restart), restartDelay);
+        Debug.Log("You died! Restarting...");
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
-
-    void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 }

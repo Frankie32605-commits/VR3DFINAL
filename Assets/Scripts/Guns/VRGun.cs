@@ -1,252 +1,71 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-/// <summary>
-/// VR gun for the XR Interaction Toolkit (3.x).
-/// Put this on a gun that has an XRGrabInteractable. Pull the trigger while holding it to fire.
-/// Fires a raycast from the FirePoint, damages anything that can take damage (enemies, boss),
-/// pushes rigidbodies, plays sound / muzzle flash / tracer, and buzzes the controller.
-/// Reload: the gun reloads on its own after the last shot, or point it straight down while held.
-/// </summary>
-[RequireComponent(typeof(XRGrabInteractable))]
+// Shoots a bullet out of the gun.
+// To fire with the VR trigger: on the gun's XR Grab Interactable, open
+// Interactable Events > Activated, click +, drag the gun in, and pick VRGun > Shoot.
 public class VRGun : MonoBehaviour
 {
-    [Header("Shooting")]
-    [Tooltip("Where bullets come out. If empty, looks for a child named \"FirePoint\".")]
+    public GameObject bulletPrefab;
+
     public Transform firePoint;
-    public float damage = 25f;
-    public float range = 100f;
-    [Tooltip("Seconds between shots.")]
-    public float fireCooldown = 0.35f;
-    [Tooltip("Push applied to physics objects that get hit.")]
-    public float hitForce = 8f;
-    [Tooltip("What the bullet can hit. Leave as Everything unless the ray hits the player.")]
-    public LayerMask hitLayers = ~0;
 
-    [Header("Ammo")]
-    public int maxAmmo = 6;
-    public float reloadTime = 1.5f;
-    [Tooltip("Reload automatically when the gun runs out.")]
-    public bool autoReload = true;
-    [Tooltip("Reload when the barrel points down while held (like flicking the cylinder).")]
-    public bool reloadByPointingDown = true;
+    public float bulletSpeed = 50f;
+    public float fireRate = 2f;
+    public int damage = 25;
 
-    [Header("Effects (all optional)")]
-    public AudioSource audioSource;
-    public AudioClip shootSound;
-    public AudioClip emptySound;
-    public AudioClip reloadSound;
     public ParticleSystem muzzleFlash;
-    [Tooltip("Spawned at the hit point, e.g. a dust puff. Destroyed after 2 seconds.")]
-    public GameObject impactEffect;
-    [Tooltip("Draws a quick line for each shot so you can see where it went.")]
-    public bool showTracer = true;
-    public float tracerTime = 0.05f;
+    public AudioSource shootSound;
 
-    [Header("Feel")]
-    [Range(0f, 1f)] public float hapticStrength = 0.7f;
-    public float hapticDuration = 0.1f;
-    [Tooltip("How far the gun kicks back in your hand (degrees).")]
-    public float recoilAngle = 8f;
+    private float nextTimeToFire = 0f;
 
-    public int CurrentAmmo { get; private set; }
-    public bool IsReloading { get; private set; }
-
-    XRGrabInteractable grab;
-    IXRSelectInteractor holder;
-    float nextFireTime;
-    LineRenderer tracer;
-
-    void Awake()
+    public void Shoot()
     {
-        grab = GetComponent<XRGrabInteractable>();
-        CurrentAmmo = maxAmmo;
-
-        if (firePoint == null)
+        // Wait between shots
+        if (Time.time < nextTimeToFire)
         {
-            Transform found = FindChild(transform, "FirePoint");
-            firePoint = found != null ? found : transform;
-            if (found == null)
-                Debug.LogWarning($"{name}: no FirePoint child found, shooting from the gun's origin. " +
-                                 "Add an empty child at the barrel tip named FirePoint (blue arrow pointing out of the barrel).", this);
-        }
-
-        if (audioSource == null)
-        {
-            audioSource = GetComponent<AudioSource>();
-            if (audioSource == null)
-            {
-                audioSource = gameObject.AddComponent<AudioSource>();
-                audioSource.playOnAwake = false;
-                audioSource.spatialBlend = 1f; // 3D sound
-            }
-        }
-
-        if (showTracer) tracer = TracerUtil.Create(transform, new Color(1f, 0.85f, 0.4f));
-    }
-
-    void OnEnable()
-    {
-        grab.activated.AddListener(OnTriggerPulled);
-        grab.selectEntered.AddListener(OnGrabbed);
-        grab.selectExited.AddListener(OnReleased);
-    }
-
-    void OnDisable()
-    {
-        grab.activated.RemoveListener(OnTriggerPulled);
-        grab.selectEntered.RemoveListener(OnGrabbed);
-        grab.selectExited.RemoveListener(OnReleased);
-    }
-
-    void Update()
-    {
-        // Point the barrel at the floor while holding it to reload.
-        if (reloadByPointingDown && holder != null && !IsReloading && CurrentAmmo < maxAmmo)
-        {
-            if (Vector3.Dot(firePoint.forward, Vector3.down) > 0.9f)
-                StartCoroutine(Reload());
-        }
-    }
-
-    void OnGrabbed(SelectEnterEventArgs args) => holder = args.interactorObject;
-    void OnReleased(SelectExitEventArgs args) => holder = null;
-
-    void OnTriggerPulled(ActivateEventArgs args)
-    {
-        Shoot(args.interactorObject as XRBaseInputInteractor);
-    }
-
-    /// <summary>Fire once. Can also be called from other scripts or a UnityEvent.</summary>
-    public void Shoot(XRBaseInputInteractor hand = null)
-    {
-        if (IsReloading || Time.time < nextFireTime) return;
-        nextFireTime = Time.time + fireCooldown;
-
-        if (CurrentAmmo <= 0)
-        {
-            PlaySound(emptySound);
-            if (autoReload) StartCoroutine(Reload());
             return;
         }
+        nextTimeToFire = Time.time + 1f / fireRate;
 
-        CurrentAmmo--;
-
-        Vector3 origin = firePoint.position;
-        Vector3 direction = firePoint.forward;
-        Vector3 end = origin + direction * range;
-
-        if (Physics.Raycast(origin, direction, out RaycastHit hit, range, hitLayers, QueryTriggerInteraction.Ignore))
+        if (muzzleFlash != null)
         {
-            end = hit.point;
+            muzzleFlash.Play();
+        }
 
-            // Enemies, the boss, or anything else that can take damage.
-            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
-            if (target != null) target.TakeDamage(damage, hit.point, direction);
+        if (shootSound != null)
+        {
+            shootSound.Play();
+        }
 
-            if (hit.rigidbody != null && !hit.rigidbody.isKinematic)
-                hit.rigidbody.AddForceAtPosition(direction * hitForce, hit.point, ForceMode.Impulse);
+        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
 
-            if (impactEffect != null)
+        // Tell the bullet how much damage to do
+        Bullet bulletScript = bullet.GetComponent<Bullet>();
+        if (bulletScript != null)
+        {
+            bulletScript.damage = damage;
+        }
+
+        // Don't let the bullet hit the gun it came out of
+        Collider bulletCollider = bullet.GetComponent<Collider>();
+        if (bulletCollider != null)
+        {
+            foreach (Collider gunCollider in GetComponentsInChildren<Collider>())
             {
-                GameObject fx = Instantiate(impactEffect, hit.point, Quaternion.LookRotation(hit.normal));
-                Destroy(fx, 2f);
+                Physics.IgnoreCollision(bulletCollider, gunCollider);
             }
         }
 
-        PlaySound(shootSound);
-        if (muzzleFlash != null) muzzleFlash.Play();
-        if (tracer != null) StartCoroutine(TracerUtil.Flash(tracer, origin, end, tracerTime));
-        if (hand != null) hand.SendHapticImpulse(hapticStrength, hapticDuration);
-        if (recoilAngle > 0f) StartCoroutine(Recoil());
-
-        if (CurrentAmmo <= 0 && autoReload) StartCoroutine(Reload());
-    }
-
-    public IEnumerator Reload()
-    {
-        if (IsReloading) yield break;
-        IsReloading = true;
-        PlaySound(reloadSound);
-        yield return new WaitForSeconds(reloadTime);
-        CurrentAmmo = maxAmmo;
-        IsReloading = false;
-    }
-
-    IEnumerator Recoil()
-    {
-        // Kick the model up, then settle back. Only the visual child moves,
-        // so the grab attach point isn't disturbed.
-        Transform model = transform.childCount > 0 ? transform.GetChild(0) : null;
-        if (model == null || model == firePoint) yield break;
-
-        Quaternion start = model.localRotation;
-        Quaternion kicked = start * Quaternion.Euler(-recoilAngle, 0f, 0f);
-        float t = 0f;
-        while (t < 1f)
+        Rigidbody rb = bullet.GetComponent<Rigidbody>();
+        if (rb != null)
         {
-            t += Time.deltaTime / 0.12f;
-            model.localRotation = Quaternion.Slerp(kicked, start, t);
-            yield return null;
+            rb.AddForce(firePoint.forward * bulletSpeed, ForceMode.Impulse);
         }
-        model.localRotation = start;
-    }
-
-    void PlaySound(AudioClip clip)
-    {
-        if (clip != null && audioSource != null) audioSource.PlayOneShot(clip);
-    }
-
-    static Transform FindChild(Transform parent, string childName)
-    {
-        foreach (Transform child in parent)
+        else
         {
-            if (child.name == childName) return child;
-            Transform deeper = FindChild(child, childName);
-            if (deeper != null) return deeper;
+            Debug.LogWarning("The bullet prefab needs a Rigidbody component to move!");
         }
-        return null;
-    }
 
-    void OnDrawGizmosSelected()
-    {
-        Transform fp = firePoint != null ? firePoint : FindChild(transform, "FirePoint");
-        if (fp == null) return;
-        Gizmos.color = Color.red;
-        Gizmos.DrawRay(fp.position, fp.forward * 2f);
-    }
-}
-
-/// <summary>Shared bullet-trail line used by the player's gun and enemy cowboys.</summary>
-public static class TracerUtil
-{
-    public static LineRenderer Create(Transform parent, Color color)
-    {
-        var go = new GameObject("Tracer");
-        go.transform.SetParent(parent, false);
-        var line = go.AddComponent<LineRenderer>();
-        line.positionCount = 2;
-        line.useWorldSpace = true;
-        line.startWidth = 0.01f;
-        line.endWidth = 0.005f;
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) shader = Shader.Find("Sprites/Default");
-        line.material = new Material(shader);
-        line.material.color = color;
-        if (line.material.HasProperty("_BaseColor")) line.material.SetColor("_BaseColor", color);
-        line.enabled = false;
-        return line;
-    }
-
-    public static IEnumerator Flash(LineRenderer line, Vector3 from, Vector3 to, float time)
-    {
-        line.SetPosition(0, from);
-        line.SetPosition(1, to);
-        line.enabled = true;
-        yield return new WaitForSeconds(time);
-        if (line != null) line.enabled = false;
+        Destroy(bullet, 4f);
     }
 }

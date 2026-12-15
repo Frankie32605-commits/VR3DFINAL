@@ -400,7 +400,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -533,7 +533,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -728,7 +728,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -877,7 +877,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -1072,7 +1072,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -1205,7 +1205,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -1455,7 +1455,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -1712,7 +1712,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -2150,7 +2150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -2283,7 +2283,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -2725,7 +2725,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -3117,7 +3117,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0
@@ -3503,15 +3503,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4752272780803736497, guid: 4421c91005e6c414bb3c06247120eeae, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2108914517}
-    - targetCorrespondingSourceObject: {fileID: 4752272780803736497, guid: 4421c91005e6c414bb3c06247120eeae, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2108914516}
-    - targetCorrespondingSourceObject: {fileID: 4752272780803736497, guid: 4421c91005e6c414bb3c06247120eeae, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2108914515}
-    - targetCorrespondingSourceObject: {fileID: 4752272780803736497, guid: 4421c91005e6c414bb3c06247120eeae, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 2108914518}
   m_SourcePrefab: {fileID: 100100000, guid: 4421c91005e6c414bb3c06247120eeae, type: 3}
 --- !u!1 &2108914514 stripped
@@ -3519,60 +3510,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4752272780803736497, guid: 4421c91005e6c414bb3c06247120eeae, type: 3}
   m_PrefabInstance: {fileID: 2108914513}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2108914515
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2108914514}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cdf4674ac663ab74a94643f121f7896c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
-  chaseRange: 20
-  attackRange: 15
-  attackDamage: 10
-  attackRate: 1
-  isAlerted: 0
---- !u!195 &2108914516
-NavMeshAgent:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2108914514}
-  m_Enabled: 1
-  m_AgentTypeID: 0
-  m_Radius: 0.20831499
-  m_Speed: 3.5
-  m_Acceleration: 8
-  avoidancePriority: 50
-  m_AngularSpeed: 120
-  m_StoppingDistance: 0
-  m_AutoTraverseOffMeshLink: 1
-  m_AutoBraking: 1
-  m_AutoRepath: 1
-  m_Height: 0.17337826
-  m_BaseOffset: 0.08668913
-  m_WalkableMask: 4294967295
-  m_ObstacleAvoidanceType: 4
---- !u!114 &2108914517
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2108914514}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4f77b41a252a13f4fb5e21438f62c027, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 100
-  currentHealth: 0
-  textHeight: 2.2
 --- !u!114 &2108914518
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3684,7 +3621,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   chaseRange: 20
-  attackRange: 15
+  attackRange: 6
   attackDamage: 10
   attackRate: 1
   isAlerted: 0

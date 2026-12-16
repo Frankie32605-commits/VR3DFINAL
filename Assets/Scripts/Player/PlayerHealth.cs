@@ -1,32 +1,35 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Goes on the XR Origin (XR Rig). Enemies take HP away when they attack.
-// When the player's HP hits 0, the level restarts.
+// Goes on the XR Origin (XR Rig). Cowboy bullets take HP away.
+// Shows your health on the Health Text in the corner of your view.
+// When your HP hits 0, the level restarts.
 public class PlayerHealth : MonoBehaviour
 {
-    public int maxHealth = 100;
-    public int currentHealth;
+    public TextMeshPro healthText;
+
+    private int health = 100;
 
     void Start()
     {
-        currentHealth = maxHealth;
+        healthText.text = "Health: " + health;
     }
 
     public void TakeDamage(int damage)
     {
-        currentHealth -= damage;
-        Debug.Log("Player got hit! HP: " + currentHealth + "/" + maxHealth);
+        health -= damage;
+        healthText.text = "Health: " + health;
 
-        if (currentHealth <= 0)
+        // Turn the text red when health is low
+        if (health <= 30)
         {
-            Die();
+            healthText.color = Color.red;
         }
-    }
 
-    void Die()
-    {
-        Debug.Log("You died! Restarting...");
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (health <= 0)
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
     }
 }

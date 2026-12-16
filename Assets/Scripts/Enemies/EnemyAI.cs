@@ -1,51 +1,54 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Goes on each enemy (and the boss). Uses a NavMeshAgent to walk around.
-// If the player gets close (or shoots the enemy), it chases the player.
-// When it's close enough, it stops and attacks.
+// Goes on each cowboy (and the boss). Uses a NavMeshAgent to walk around.
+// If the player comes within 12 m (or shoots the cowboy), it chases the player.
+// Within 6 m it stops and shoots at the player every 2 seconds.
 // The scene needs a baked NavMesh: add a NavMesh Surface to the ground and click Bake.
 [RequireComponent(typeof(NavMeshAgent))]
 public class EnemyAI : MonoBehaviour
 {
-    public float chaseRange = 20f;
-    public float attackRange = 10f;
-    public int attackDamage = 10;
-    public float attackRate = 1f;
+    public GameObject bulletPrefab;
+    public Transform firePoint;
+    public AudioClip shootSound;
 
+    // Set to true when the cowboy gets shot, so it chases the player from anywhere
     public bool isAlerted = false;
 
     private NavMeshAgent agent;
     private Transform player;
-    private PlayerHealth playerHealth;
-    private float nextAttackTime = 0f;
+    private float nextShotTime = 0f;
 
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
         player = Camera.main.transform;
-        playerHealth = FindFirstObjectByType<PlayerHealth>();
     }
 
     void Update()
     {
-        if (player == null || !agent.isOnNavMesh)
+        if (!agent.isOnNavMesh)
         {
             return;
         }
 
-        // Distance to the player, ignoring height
+        // Where the player is, at the cowboy's height
         Vector3 playerPosition = new Vector3(player.position.x, transform.position.y, player.position.z);
         float distance = Vector3.Distance(transform.position, playerPosition);
 
-        if (distance <= attackRange)
+        if (distance <= 6f)
         {
-            // Close enough: stop, face the player, attack
+            // Close enough: stop, face the player, and shoot
             agent.isStopped = true;
             transform.LookAt(playerPosition);
-            Attack();
+
+            if (Time.time >= nextShotTime)
+            {
+                nextShotTime = Time.time + 2f;
+                Shoot();
+            }
         }
-        else if (distance <= chaseRange || isAlerted)
+        else if (distance <= 12f || isAlerted)
         {
             // Chase the player
             agent.isStopped = false;
@@ -58,19 +61,32 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
-    void Attack()
+    void Shoot()
     {
-        if (Time.time < nextAttackTime)
-        {
-            return;
-        }
-        nextAttackTime = Time.time + 1f / attackRate;
+        AudioSource.PlayClipAtPoint(shootSound, firePoint.position);
 
-        Debug.Log(gameObject.name + " attacks the player!");
+        // Aim at the player's head, but up to 1 m off so some shots miss
+        Vector3 target = player.position + Random.insideUnitSphere;
+        Vector3 direction = (target - firePoint.position).normalized;
 
-        if (playerHealth != null)
+        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.LookRotation(direction));
+        bullet.GetComponent<Bullet>().firedByPlayer = false;
+
+        // Don't let the bullet hit this cowboy
+        Collider bulletCollider = bullet.GetComponent<Collider>();
+        foreach (Collider myCollider in GetComponentsInChildren<Collider>())
         {
-            playerHealth.TakeDamage(attackDamage);
+            Physics.IgnoreCollision(bulletCollider, myCollider);
         }
+
+        // Don't let it hit the player's body either. The Bullet script hurts the player when it reaches their head.
+        Collider playerBody = FindFirstObjectByType<PlayerHealth>().GetComponent<Collider>();
+        if (playerBody != null)
+        {
+            Physics.IgnoreCollision(bulletCollider, playerBody);
+        }
+
+        bullet.GetComponent<Rigidbody>().AddForce(direction * 15f, ForceMode.Impulse);
+        Destroy(bullet, 4f);
     }
 }

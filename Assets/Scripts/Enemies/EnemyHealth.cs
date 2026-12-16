@@ -1,25 +1,19 @@
 using UnityEngine;
 
-// Goes on each Cowboy enemy.
-// Shows the enemy's HP above its head. When a bullet hits, it loses HP
-// and starts chasing the player. At 0 HP it dies.
 public class EnemyHealth : MonoBehaviour
 {
-    public int maxHealth = 100;
-    public int currentHealth;
+    public AudioClip deathSound;
 
-    public float textHeight = 2.2f;
+    private int health = 100;
 
     private TextMesh healthText;
 
     void Start()
     {
-        currentHealth = maxHealth;
-
-        // Make the HP text above the enemy's head
+        // Make the HP text above the cowboy's head
         GameObject textObject = new GameObject("HP Text");
         textObject.transform.SetParent(transform);
-        textObject.transform.localPosition = new Vector3(0, textHeight, 0);
+        textObject.transform.localPosition = new Vector3(0, 2.2f, 0);
 
         healthText = textObject.AddComponent<TextMesh>();
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -29,50 +23,27 @@ public class EnemyHealth : MonoBehaviour
         healthText.characterSize = 0.02f;
         healthText.anchor = TextAnchor.MiddleCenter;
         healthText.color = Color.red;
-
-        UpdateHealthText();
+        healthText.text = "HP: " + health;
     }
 
     void Update()
     {
         // Turn the HP text to face the player
-        if (healthText != null && Camera.main != null)
-        {
-            healthText.transform.rotation = Camera.main.transform.rotation;
-        }
+        healthText.transform.rotation = Camera.main.transform.rotation;
     }
 
     public void TakeDamage(int damage)
     {
-        currentHealth -= damage;
-        Debug.Log(gameObject.name + " got shot! HP: " + currentHealth + "/" + maxHealth);
+        health -= damage;
+        healthText.text = "HP: " + health;
 
-        UpdateHealthText();
+        // Getting shot makes the cowboy come after you
+        GetComponent<EnemyAI>().isAlerted = true;
 
-        // Getting shot makes the enemy come after you
-        EnemyAI ai = GetComponent<EnemyAI>();
-        if (ai != null)
+        if (health <= 0)
         {
-            ai.isAlerted = true;
+            AudioSource.PlayClipAtPoint(deathSound, transform.position);
+            Destroy(gameObject);
         }
-
-        if (currentHealth <= 0)
-        {
-            Die();
-        }
-    }
-
-    void UpdateHealthText()
-    {
-        if (healthText != null)
-        {
-            healthText.text = "HP: " + currentHealth + "/" + maxHealth;
-        }
-    }
-
-    void Die()
-    {
-        Debug.Log(gameObject.name + " died!");
-        Destroy(gameObject);
     }
 }

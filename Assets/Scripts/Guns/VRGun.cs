@@ -6,66 +6,31 @@ using UnityEngine;
 public class VRGun : MonoBehaviour
 {
     public GameObject bulletPrefab;
-
     public Transform firePoint;
+    public AudioClip shootSound;
 
-    public float bulletSpeed = 50f;
-    public float fireRate = 2f;
-    public int damage = 25;
-
-    public ParticleSystem muzzleFlash;
-    public AudioSource shootSound;
-
-    private float nextTimeToFire = 0f;
+    private float nextShotTime = 0f;
 
     public void Shoot()
     {
-        // Wait between shots
-        if (Time.time < nextTimeToFire)
+        // Only allow 2 shots per second
+        if (Time.time < nextShotTime)
         {
             return;
         }
-        nextTimeToFire = Time.time + 1f / fireRate;
+        nextShotTime = Time.time + 0.5f;
 
-        if (muzzleFlash != null)
-        {
-            muzzleFlash.Play();
-        }
-
-        if (shootSound != null)
-        {
-            shootSound.Play();
-        }
+        AudioSource.PlayClipAtPoint(shootSound, firePoint.position);
 
         GameObject bullet = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
 
-        // Tell the bullet how much damage to do
-        Bullet bulletScript = bullet.GetComponent<Bullet>();
-        if (bulletScript != null)
-        {
-            bulletScript.damage = damage;
-        }
-
         // Don't let the bullet hit the gun it came out of
-        Collider bulletCollider = bullet.GetComponent<Collider>();
-        if (bulletCollider != null)
+        foreach (Collider gunCollider in GetComponentsInChildren<Collider>())
         {
-            foreach (Collider gunCollider in GetComponentsInChildren<Collider>())
-            {
-                Physics.IgnoreCollision(bulletCollider, gunCollider);
-            }
+            Physics.IgnoreCollision(bullet.GetComponent<Collider>(), gunCollider);
         }
 
-        Rigidbody rb = bullet.GetComponent<Rigidbody>();
-        if (rb != null)
-        {
-            rb.AddForce(firePoint.forward * bulletSpeed, ForceMode.Impulse);
-        }
-        else
-        {
-            Debug.LogWarning("The bullet prefab needs a Rigidbody component to move!");
-        }
-
+        bullet.GetComponent<Rigidbody>().AddForce(firePoint.forward * 50f, ForceMode.Impulse);
         Destroy(bullet, 4f);
     }
 }

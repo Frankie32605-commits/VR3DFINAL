@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
@@ -6,7 +7,7 @@ public class EnemyHealth : MonoBehaviour
 
     private int health = 100;
 
-    private TextMesh healthText;
+    private TextMeshPro healthText;
 
     void Start()
     {
@@ -15,13 +16,10 @@ public class EnemyHealth : MonoBehaviour
         textObject.transform.SetParent(transform);
         textObject.transform.localPosition = new Vector3(0, 2.2f, 0);
 
-        healthText = textObject.AddComponent<TextMesh>();
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        healthText.font = font;
-        textObject.GetComponent<MeshRenderer>().material = font.material;
-        healthText.fontSize = 50;
-        healthText.characterSize = 0.02f;
-        healthText.anchor = TextAnchor.MiddleCenter;
+        // TextMeshPro uses the BoldPixels font (it's the default in TMP Settings)
+        healthText = textObject.AddComponent<TextMeshPro>();
+        healthText.fontSize = 1;
+        healthText.alignment = TextAlignmentOptions.Center;
         healthText.color = Color.red;
         healthText.text = "HP: " + health;
     }
@@ -42,7 +40,7 @@ public class EnemyHealth : MonoBehaviour
 
         if (health <= 0)
         {
-            AudioSource.PlayClipAtPoint(deathSound, transform.position);
+            AudioSource.PlayClipAtPoint(deathSound, transform.position, 1f);
             Destroy(gameObject);
         }
     }

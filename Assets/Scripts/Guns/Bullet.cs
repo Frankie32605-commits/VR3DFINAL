@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Goes on the bullet prefab.
-// Player bullets do 25 damage to cowboys and the boss when they hit them.
+// Player bullets do 20 damage to cowboys and the boss when they hit them.
 // Cowboy bullets do 10 damage to the player when they fly close to the player's head.
 public class Bullet : MonoBehaviour
 {
@@ -31,14 +31,14 @@ public class Bullet : MonoBehaviour
             EnemyHealth enemy = collision.gameObject.GetComponentInParent<EnemyHealth>();
             if (enemy != null)
             {
-                enemy.TakeDamage(25);
+                enemy.TakeDamage(20);
             }
 
             // Did we hit the boss?
             BossHealth boss = collision.gameObject.GetComponentInParent<BossHealth>();
             if (boss != null)
             {
-                boss.TakeDamage(25);
+                boss.TakeDamage(20);
             }
         }
 

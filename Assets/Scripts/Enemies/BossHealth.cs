@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -8,10 +9,10 @@ public class BossHealth : MonoBehaviour
 {
     public AudioClip deathSound;
 
-    private int health = 200;
+    private int health = 300;
     private bool isDead = false;
 
-    private TextMesh healthText;
+    private TextMeshPro healthText;
 
     void Start()
     {
@@ -21,13 +22,10 @@ public class BossHealth : MonoBehaviour
         textObject.transform.localPosition = new Vector3(0, 2.5f, 0);
         textObject.transform.localScale = Vector3.one;
 
-        healthText = textObject.AddComponent<TextMesh>();
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        healthText.font = font;
-        textObject.GetComponent<MeshRenderer>().material = font.material;
-        healthText.fontSize = 60;
-        healthText.characterSize = 0.03f;
-        healthText.anchor = TextAnchor.MiddleCenter;
+        // TextMeshPro uses the BoldPixels font (it's the default in TMP Settings)
+        healthText = textObject.AddComponent<TextMeshPro>();
+        healthText.fontSize = 1.8f;
+        healthText.alignment = TextAlignmentOptions.Center;
         healthText.color = Color.magenta;
         healthText.text = "BOSS HP: " + health;
     }
@@ -51,7 +49,7 @@ public class BossHealth : MonoBehaviour
         if (health <= 0)
         {
             isDead = true;
-            AudioSource.PlayClipAtPoint(deathSound, transform.position);
+            AudioSource.PlayClipAtPoint(deathSound, transform.position, 1f);
 
             // Stop him walking and shooting, and hide his HP text
             GetComponent<EnemyAI>().enabled = false;

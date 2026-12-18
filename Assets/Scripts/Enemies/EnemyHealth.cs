@@ -11,12 +11,10 @@ public class EnemyHealth : MonoBehaviour
 
     void Start()
     {
-        // Make the HP text above the cowboy's head
         GameObject textObject = new GameObject("HP Text");
         textObject.transform.SetParent(transform);
         textObject.transform.localPosition = new Vector3(0, 2.2f, 0);
 
-        // TextMeshPro uses the BoldPixels font (it's the default in TMP Settings)
         healthText = textObject.AddComponent<TextMeshPro>();
         healthText.fontSize = 1;
         healthText.alignment = TextAlignmentOptions.Center;
@@ -26,7 +24,6 @@ public class EnemyHealth : MonoBehaviour
 
     void Update()
     {
-        // Turn the HP text to face the player
         healthText.transform.rotation = Camera.main.transform.rotation;
     }
 
@@ -35,7 +32,6 @@ public class EnemyHealth : MonoBehaviour
         health -= damage;
         healthText.text = "HP: " + health;
 
-        // Getting shot makes the cowboy come after you
         GetComponent<EnemyAI>().isAlerted = true;
 
         if (health <= 0)
